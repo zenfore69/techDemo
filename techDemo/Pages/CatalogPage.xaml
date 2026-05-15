@@ -1,0 +1,92 @@
+﻿<Page x:Class="techDemo.Pages.CatalogPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+      xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+      xmlns:local="clr-namespace:techDemo.Pages"
+      mc:Ignorable="d" 
+      d:DesignHeight="450" d:DesignWidth="800"
+      Title="Товары" IsVisibleChanged="IsVisible_Changed">
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <StackPanel Orientation="Horizontal" x:Name="SortPanel">
+            <TextBlock Text="" FontSize="16" Margin="5" x:Name="TextCount"/>
+            <TextBox x:Name="TextSearch" ToolTip="Поиск" Margin="5" TextChanged="FilterProducts" TextWrapping="Wrap" Width="200"/>
+            <ComboBox x:Name="SortComboBox" SelectionChanged="FilterProducts" Margin="5" Width="200">
+                <ComboBoxItem Content="Без сортировки" IsSelected="True"/>
+                <ComboBoxItem Content="По возрастанию количества товаров"/>
+                <ComboBoxItem Content="По убыванию количества товаров"/>
+            </ComboBox>
+            <ComboBox x:Name="CmbFilterPostavshiki"  SelectionChanged="FilterProducts" Margin="5" Width="200"/>
+            <Button x:Name="AddProductButton" Content="Добавить товар" Margin="5" Click="AddProductButton_Click"/>
+            <Button Content="Заказы" Margin="5" Click="OrdersButton_Click"/>
+        </StackPanel>
+        
+        <ListView x:Name="ProductsListView" HorizontalContentAlignment="Stretch" Grid.Row="2" MouseDoubleClick="EditProduct">
+            <ListView.ItemTemplate>
+                <DataTemplate>
+                    <Border x:Name="ProductBorder" BorderBrush="LightGray" BorderThickness="1" Margin="5" Padding="10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="5" Grid.Column="0">
+                                <Image Source="{Binding ПутьФото}" Height="150" Width="150" Margin="0 10 0 0" Grid.Column="0"/>
+                            </Border>
+                            <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="5" Grid.Column="1">
+                                <StackPanel Grid.Column="1" >
+                                    <TextBlock Text="{Binding Артикул,StringFormat='Артикул: {0}'}" FontSize="16" Margin="10 0 0 5"/>
+                                    <TextBlock Text="{Binding Наименование_товара,StringFormat='Название: {0}'}" FontSize="16" Margin="10 0 0 5"/>
+                                    <TextBlock Text="{Binding Поставщик,StringFormat='Поставщик: {0}'}" FontSize="16" Margin="10 0 0 5"/>
+                                    <TextBlock Text="{Binding Производитель,StringFormat='Производитель: {0}'}" FontSize="16" Margin="10 0 0 5"/>
+                                    <TextBlock Text="{Binding Категория_товара,StringFormat='Категория товара: {0}'}" FontSize="16" Margin="10 0 0 5"/>
+                                    <TextBlock Text="{Binding Описание_товара,StringFormat='Описание: {0}'}" FontSize="16" Margin="10 0 0 5"/>
+
+                                    <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                        <TextBlock Text="Цена за единицу:" FontSize="16" Margin="0 0 5 0"/>
+                                        <TextBlock  x:Name="oldPrice" Text="{Binding Цена}" FontSize="16"/>
+                                        <TextBlock x:Name="newPrice" Text="{Binding ЦенаСоСкидкой}" FontSize="16" Margin="5 0 0 0"/>
+                                        <TextBlock Text="руб." FontSize="16" Margin="5 0 0 0"/>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Grid.Column="1">
+                                        <TextBlock Text="{Binding Кол_во_на_складе,StringFormat='Количество на складе: {0}'}" FontSize="16"/>
+                                        <TextBlock Text="{Binding Единица_измерения}" FontSize="16" Margin="5 0 0 0"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+
+                            <StackPanel Orientation="Vertical" Grid.Column="2" HorizontalAlignment="Center" VerticalAlignment="Stretch">
+                                <Border BorderBrush="Gray" BorderThickness="1" Margin="5" Padding="5" Grid.Column="2">
+                                    <TextBlock Text="{Binding Действующая_скидка,StringFormat='Скидка: {0}%'}" FontSize="16" Margin="0 100 0 100"/>
+                                </Border>
+                                <Button Content="Удалить" FontSize="16" Margin="10 0 0 0" Click="DeleteProduct_Click" Background="Aqua" x:Name="DeleteProductButton"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding ЕстьСкидка}" Value="True">
+                            <Setter TargetName="oldPrice" Property="Visibility" Value="Visible"/>
+                            <Setter TargetName="oldPrice" Property="TextDecorations" Value="Strikethrough"/>
+                            <Setter TargetName="oldPrice" Property="Foreground" Value="Red"/>
+                            <Setter TargetName="newPrice" Property="Visibility" Value="Visible"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding СкидкаБольше15}" Value="True">
+                            <Setter TargetName="ProductBorder" Property="Background" Value="#2E8B57"/>
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding НетНаСкладе}" Value="True">
+                            <Setter TargetName="ProductBorder" Property="Background" Value="Aqua"/>
+                        </DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>
